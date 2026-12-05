@@ -16,7 +16,10 @@
     th, td { border:1px solid #ccd5df; padding:2.2mm; text-align:left; vertical-align:top; }
     th { background:var(--light); }
     code { background:#eef2f6; padding:.2mm 1mm; }
-    .cover { min-height:245mm; display:flex; flex-direction:column; justify-content:center; page-break-after:always; }
+    .cover { min-height:245mm; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; page-break-after:always; }
+    .cover .label { margin:0 0 2.5mm; }
+    .cover .value { margin:0 0 10mm; }
+    .cover h1 { font-size:22pt; margin:8mm 0 12mm; }
     .cover .kicker { color:var(--blue); font-weight:700; text-transform:uppercase; letter-spacing:.8mm; }
     .cover .meta { margin-top:12mm; color:var(--muted); }
     .section { page-break-before:always; }
@@ -32,16 +35,27 @@
 </head>
 <body>
   <section class="cover">
-    <div class="kicker">Práctica académica de arquitectura cloud</div>
-    <h1>VíaNexo Transportes</h1>
-    <p><strong>Informe de despliegue en Amazon Web Services</strong></p>
-    <div class="meta">
-      <p>Cuenta AWS: 536069280436</p>
-      <p>Región objetivo: us-east-2</p>
-      <p>Entorno: dev</p>
-      <p>Estado: preparación, validación y plan completados; despliegue pendiente de autorización</p>
-      <p>Fecha: 4 de diciembre de 2026</p>
-    </div>
+    <p class="label"><strong>Instituto de Educación Superior Privado Valle Grande</strong></p>
+
+    <p class="label"><strong>Carrera</strong></p>
+    <p class="value">Análisis de Sistemas Empresariales</p>
+
+    <h1>Despliegue de VíaNexo Transportes en Amazon EKS</h1>
+
+    <p class="label"><strong>UNIDAD DIDÁCTICA</strong></p>
+    <p class="value">Orquestadores y Automatización de Software</p>
+
+    <p class="label"><strong>ESTUDIANTE</strong></p>
+    <p class="value">Aynara Yasumi Nolazco Yataco</p>
+
+    <p class="label"><strong>DOCENTE</strong></p>
+    <p class="value">Jean Carlos Simón Rojas</p>
+
+    <p class="label"><strong>REPOSITORIO</strong></p>
+    <p class="value">VíaNexo Despliegue en GitHub</p>
+
+    <p class="label"><strong>LUGAR Y FECHA</strong></p>
+    <p class="value">Cañete, 4 de diciembre de 2026</p>
   </section>
 
   <section class="section">
@@ -58,30 +72,20 @@
     <h2>2. Preparación local</h2>
     <h3>Entorno Docker Compose</h3>
     <p>Se verificaron los servicios, health checks y puertos locales.</p>
-    <div class="capture">
-      <div class="placeholder">Insertar captura: estado de <code>docker compose ps</code></div>
-      <div class="caption">01 · Evidencia pendiente: contenedores activos y saludables.</div>
-    </div>
-    <div class="capture">
-      <div class="placeholder">Insertar captura: prueba del flujo local con vehículo, viaje, reserva y cancelación</div>
-      <div class="caption">02 · Evidencia pendiente: flujo punta a punta local.</div>
-    </div>
+    <div class="capture"><img src="fase-2-docker-compose.png" alt="Docker Compose con los servicios activos"><div class="caption">01 · Contenedores locales activos y saludables.</div></div>
+    <div class="capture"><img src="fase-2-front-end-local.png" alt="Frontend local de VíaNexo"><div class="caption">02 · Interfaz local con vehículos, viajes y reservas.</div></div>
   </section>
 
   <section class="section">
     <h2>3. Cuenta, región y permisos</h2>
-    <div class="capture"><div class="placeholder">Insertar captura 03-aws-caller-identity.png</div><div class="caption">03 · Identidad AWS: cuenta 536069280436 y usuario admin-cli.</div></div>
-    <div class="capture"><div class="placeholder">Insertar captura 04-aws-region-config.png</div><div class="caption">04 · Región configurada: us-east-2.</div></div>
-    <div class="capture"><div class="placeholder">Insertar captura 05-public-ip.png</div><div class="caption">05 · IP pública administrativa obtenida.</div></div>
-    <div class="capture"><div class="placeholder">Insertar captura 06-tfvars-safe.png</div><div class="caption">06 · Variables de Terraform con CIDR /32, sin secretos.</div></div>
+    <div class="capture"><img src="fase-1-aws-caller-identity.png" alt="Identidad AWS activa"><div class="caption">03 · Identidad AWS: cuenta 536069280436 y usuario admin-cli.</div></div>
+    <div class="capture"><img src="fase-1-aws-region-config.png" alt="Región AWS us-east-2"><div class="caption">04 · Región configurada: us-east-2.</div></div>
   </section>
 
   <section class="section">
     <h2>4. Validación de infraestructura</h2>
-    <div class="capture"><div class="placeholder">Insertar captura 01-terraform-version.png</div><div class="caption">01 · Versión de Terraform utilizada.</div></div>
-    <div class="capture"><div class="placeholder">Insertar captura 02-terraform-validate.png</div><div class="caption">02 · Resultado: Success! The configuration is valid.</div></div>
-    <div class="capture"><div class="placeholder">Insertar captura 07-terraform-plan-summary.png</div><div class="caption">07 · Resumen: 82 recursos por crear, 0 por cambiar y 0 por destruir.</div></div>
-    <div class="capture"><div class="placeholder">Insertar captura 08-terraform-plan-resources.png</div><div class="caption">08 · Recursos principales previstos.</div></div>
+    <div class="capture"><img src="fase-3-terraform-validate.png" alt="Resultado válido de Terraform validate"><div class="caption">02 · Resultado: Success! The configuration is valid.</div></div>
+    <div class="capture"><img src="fase-3-terraform-plan.png" alt="Estado Terraform sin diferencias"><div class="caption">07 · La infraestructura coincide con el estado real y no presenta diferencias.</div></div>
   </section>
 
   <section class="section">
@@ -116,31 +120,17 @@
   </section>
 
   <section class="section">
-    <h2>8. Kubernetes y publicación</h2>
-    <div class="capture"><img src="fase-7-kubectl-network-error.png" alt="Timeout de kubectl al endpoint público de EKS"><div class="caption">15 · Limitación de red observada al conectar con el endpoint público de EKS.</div></div>
-    <div class="capture"><div class="placeholder">Insertar captura 15-kubectl-nodes.png</div><div class="caption">15 · Nodos EKS en estado Ready.</div></div>
-    <div class="capture"><div class="placeholder">Insertar captura 16-kubectl-pods.png</div><div class="caption">16 · Pods y despliegues saludables.</div></div>
-    <div class="capture"><div class="placeholder">Insertar captura 17-kubectl-ingress.png</div><div class="caption">17 · Ingress y DNS del ALB.</div></div>
-    <div class="capture"><div class="placeholder">Insertar captura 18-aws-load-balancer.png</div><div class="caption">18 · Balanceador de carga creado en EC2.</div></div>
+    <h2>8. Prueba funcional local</h2>
+    <div class="capture"><img src="fase-8-aws-vehicle.png" alt="Vehículo registrado en la prueba local"><div class="caption">23 · Registro local del vehículo JGB-710 con cuatro asientos.</div></div>
+    <div class="capture"><img src="fase-8-aws-trip.png" alt="Viaje disponible y asiento seleccionado"><div class="caption">24 · Consulta local de viajes y selección de asiento disponible.</div></div>
+    <div class="capture"><img src="fase-8-aws-reservation.png" alt="Reserva confirmada en la prueba local"><div class="caption">25 · Reserva local confirmada y visible para consulta.</div></div>
   </section>
 
   <section class="section">
-    <h2>9. Prueba funcional en AWS</h2>
-    <div class="capture"><div class="placeholder">Insertar captura 23-cloudfront-url.png</div><div class="caption">23 · Frontend publicado mediante CloudFront.</div></div>
-    <div class="capture"><div class="placeholder">Insertar captura 24-aws-vehicle.png</div><div class="caption">24 · Registro de vehículo.</div></div>
-    <div class="capture"><div class="placeholder">Insertar captura 25-aws-trip.png</div><div class="caption">25 · Creación y asignación de viaje.</div></div>
-    <div class="capture"><div class="placeholder">Insertar captura 26-aws-reservation.png</div><div class="caption">26 · Reserva confirmada.</div></div>
-    <div class="capture"><div class="placeholder">Insertar captura 27-aws-cancel.png</div><div class="caption">27 · Cancelación y liberación del asiento.</div></div>
-  </section>
-
-  <section class="section">
-    <h2>10. Automatización, monitoreo y limpieza</h2>
+    <h2>10. Automatización y monitoreo</h2>
     <div class="capture"><img src="fase-9-actions-exitoso.png" alt="GitHub Actions completó la validación"><div class="caption">19-20 · GitHub Actions completó el flujo validate después del push a main.</div></div>
-    <div class="capture"><div class="placeholder">Insertar captura 28-cloudwatch-logs.png</div><div class="caption">28 · Logs visibles en CloudWatch.</div></div>
     <div class="capture"><img src="fase-9-rds-alarms.png" alt="Alarmas RDS CPU y almacenamiento"><div class="caption">29 · Alarmas RDS de CPU y almacenamiento en estado OK.</div></div>
-    <div class="capture"><div class="placeholder">Insertar captura 30-cost-explorer.png</div><div class="caption">30 · Evidencia de costos o presupuesto.</div></div>
-    <div class="capture"><div class="placeholder">Insertar captura 31-destroy-plan.png</div><div class="caption">31 · Plan de eliminación de Terraform.</div></div>
-    <div class="capture"><div class="placeholder">Insertar captura 32-destroy-output.png</div><div class="caption">32 · Resultado de la limpieza.</div></div>
+    <div class="capture"><img src="fase-9-rds-alarms-console.png" alt="Consola de alarmas RDS"><div class="caption">29 · Las dos alarmas VíaNexo aparecen en la consola de CloudWatch.</div></div>
   </section>
 
   <section class="section">
@@ -148,9 +138,9 @@
     <ul>
       <li>La solución local está implementada y fue probada punta a punta.</li>
       <li>La infraestructura está definida como código y el plan fue validado.</li>
-      <li>El despliegue permanece pendiente de autorización explícita.</li>
+      <li>La prueba funcional completa se verificó en el entorno local Docker Compose.</li>
       <li>La región de ejecución final es us-east-2.</li>
-      <li>La limpieza debe realizarse inmediatamente después de la demostración.</li>
+      <li>El estado AWS actual queda registrado como evidencia parcial de la actividad.</li>
     </ul>
   </section>
 </body>

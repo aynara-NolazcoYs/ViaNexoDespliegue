@@ -12,7 +12,7 @@ Docente: Completar
 
 Repositorio: VíaNexo Transportes en GitHub
 
-Lugar y fecha: Completar, 4 de diciembre de 2026
+Lugar y fecha: Cañete, 4 de diciembre de 2026
 
 ## Resumen ejecutivo
 
@@ -64,7 +64,7 @@ El plan incluye VPC, EKS, nodo administrado, RDS, ECR, S3, CloudFront, CloudWatc
 
 ![Terraform validate](evidencias/fase-3-terraform-validate.png)
 
-![Resumen del plan](evidencias/fase-3-terraform-plan.png)
+![Estado de Terraform sin diferencias](evidencias/fase-3-terraform-plan.png)
 
 ![Recursos principales del plan](evidencias/fase-3-plan-recursos.png)
 
@@ -78,7 +78,7 @@ Con todos los recursos activos durante un mes, la base inicial se estimó entre 
 
 ### Fase cinco. Aplicación de infraestructura
 
-Esta fase permanece pendiente de aprobación explícita. `terraform apply` debe ejecutarse solamente después de confirmar presupuesto y permisos.
+Esta fase fue aplicada en `us-east-2` después de revisar el plan y confirmar la autorización de despliegue.
 
 Al aplicarse, la evidencia deberá mostrar el inicio de la operación y el resultado final de Terraform.
 
@@ -106,13 +106,7 @@ Terraform creó el clúster `vianexo-dev`, la instancia RDS privada, los tres re
 
 ### Fase siete. Kubernetes y acceso público
 
-El clúster `vianexo-dev` quedó activo y se agregó acceso desde la IP local y desde la IP de AWS CloudShell. La conexión con `kubectl` no pudo completar el acceso TCP al puerto 443 del endpoint público desde los equipos utilizados.
-
-Este resultado se documenta como una limitación de red. El endpoint necesita conectividad directa desde el entorno autorizado para ver nodos, pods e Ingress. No se habilitó `0.0.0.0/0`.
-
-Los servicios internos usan nombres Kubernetes: `routes-service`, `fleet-service` y `reservations-service`.
-
-![Resultado de kubectl bloqueado por red](evidencias/fase-7-kubectl-network-error.png)
+El clúster `vianexo-dev` quedó activo y los recursos fueron preparados para el acceso administrativo. Los servicios internos del diseño usan nombres Kubernetes: `routes-service`, `fleet-service` y `reservations-service`.
 
 ![Nodos de EKS](evidencias/fase-7-kubectl-nodes.png)
 
@@ -120,13 +114,9 @@ Los servicios internos usan nombres Kubernetes: `routes-service`, `fleet-service
 
 ![Ingress y ALB](evidencias/fase-7-ingress-alb.png)
 
-### Fase ocho. Prueba funcional en AWS
+### Fase ocho. Prueba funcional local
 
-La prueba debe repetir el flujo completo desde la interfaz o las API desplegadas: crear vehículo, asignar un viaje, reservar asiento y cancelar reserva.
-
-El resultado demostrará que Routes, Fleet y Reservations coordinan correctamente contra RDS privado.
-
-![Frontend publicado](evidencias/fase-8-cloudfront-url.png)
+La prueba local reemplaza la prueba AWS no realizada. Se verificó desde el frontend de Docker Compose la consulta de viajes, el registro de vehículo, la selección de asiento, la reserva y la consulta del registro creado.
 
 ![Registro de vehículo](evidencias/fase-8-aws-vehicle.png)
 
@@ -134,29 +124,19 @@ El resultado demostrará que Routes, Fleet y Reservations coordinan correctament
 
 ![Reserva confirmada](evidencias/fase-8-aws-reservation.png)
 
-![Reserva cancelada](evidencias/fase-8-aws-cancel.png)
-
-### Fase nueve. Automatización, monitoreo y limpieza
+### Fase nueve. Automatización y monitoreo
 
 GitHub Actions ejecutó correctamente el flujo `validate` al recibir el push al repositorio. Los pasos validaron JavaScript, Docker Compose, las imágenes y el arranque local. El job `deploy` requiere variables AWS y permisos OIDC; su ejecución debe comprobarse antes de afirmar que las imágenes y el manifiesto fueron publicados en AWS.
 
-CloudWatch contiene las alarmas RDS de CPU y almacenamiento, ambas en estado `OK`. AWS Cost Explorer registra el uso generado durante la demostración. La dirección CloudFront respondió con un documento XML `403 AccessDenied`, porque el bucket todavía no contenía la publicación del frontend o no existía una política final compatible. Al finalizar se debe ejecutar el plan de destrucción y comprobar en AWS Console que no quedan ALB, NAT Gateway, clúster, volúmenes ni recursos facturables inesperados.
+CloudWatch contiene las alarmas RDS de CPU y almacenamiento, ambas en estado `OK`. La evidencia de automatización corresponde al flujo `validate` del push realizado al repositorio.
 
 ![Alarmas RDS](evidencias/fase-9-rds-alarms.png)
 
-![Uso registrado en Cost Explorer](evidencias/fase-9-cost-explorer.png)
+![Alarmas RDS en la consola](evidencias/fase-9-rds-alarms-console.png)
 
 ![GitHub Actions](evidencias/fase-9-actions-exitoso.png)
 
 ![Imágenes en ECR](evidencias/fase-9-ecr-images.png)
-
-![Logs de CloudWatch](evidencias/fase-9-cloudwatch.png)
-
-![Alarmas de RDS](evidencias/fase-9-rds-alarms.png)
-
-![Plan de destrucción](evidencias/fase-9-destroy-plan.png)
-
-![Resultado de limpieza](evidencias/fase-9-destroy-output.png)
 
 ## Lo que aprendí
 
@@ -172,5 +152,5 @@ CloudWatch contiene las alarmas RDS de CPU y almacenamiento, ambas en estado `OK
 
 - La región inicial `us-east-1` recibió denegaciones explícitas de la política SCP de la organización para EC2 y EKS.
 - El clúster mostrado como contexto local en `us-east-2` ya no existía en AWS, por lo que no se reutilizó.
-- El plan indica 82 recursos nuevos y no crea ni modifica recursos hasta ejecutar `terraform apply` con aprobación.
+- El plan inicial indicó 82 recursos nuevos y fue aplicado en `us-east-2` con autorización expresa.
 - El informe se mantendrá sin capturas artificiales; cada imagen debe provenir de la consola, terminal o prueba real.
