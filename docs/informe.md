@@ -88,7 +88,7 @@ Al aplicarse, la evidencia deberá mostrar el inicio de la operación y el resul
 
 ### Fase seis. Recursos AWS
 
-Después de aplicar Terraform deberán aparecer el clúster `vianexo-dev`, la instancia RDS privada, los tres repositorios ECR y los recursos de distribución del frontend.
+Terraform creó el clúster `vianexo-dev`, la instancia RDS privada, los tres repositorios ECR y los recursos de distribución del frontend.
 
 ![Clúster EKS](evidencias/fase-6-eks-cluster.png)
 
@@ -106,9 +106,13 @@ Después de aplicar Terraform deberán aparecer el clúster `vianexo-dev`, la in
 
 ### Fase siete. Kubernetes y acceso público
 
-La configuración del kubeconfig debe permitir ver los nodos y pods del namespace `vianexo`. Las herramientas de entrada deben crear el Application Load Balancer y asignar un DNS público.
+El clúster `vianexo-dev` quedó activo y se agregó acceso desde la IP local y desde la IP de AWS CloudShell. La conexión con `kubectl` no pudo completar el acceso TCP al puerto 443 del endpoint público desde los equipos utilizados.
+
+Este resultado se documenta como una limitación de red. El endpoint necesita conectividad directa desde el entorno autorizado para ver nodos, pods e Ingress. No se habilitó `0.0.0.0/0`.
 
 Los servicios internos usan nombres Kubernetes: `routes-service`, `fleet-service` y `reservations-service`.
+
+![Resultado de kubectl bloqueado por red](evidencias/fase-7-kubectl-network-error.png)
 
 ![Nodos de EKS](evidencias/fase-7-kubectl-nodes.png)
 
@@ -134,9 +138,13 @@ El resultado demostrará que Routes, Fleet y Reservations coordinan correctament
 
 ### Fase nueve. Automatización, monitoreo y limpieza
 
-El workflow de GitHub Actions debe validar el proyecto, publicar las imágenes y actualizar el despliegue solo después de configurar variables y permisos OIDC.
+GitHub Actions ejecutó correctamente el flujo `validate` al recibir el push al repositorio. Los pasos validaron JavaScript, Docker Compose, las imágenes y el arranque local. El job `deploy` requiere variables AWS y permisos OIDC; su ejecución debe comprobarse antes de afirmar que las imágenes y el manifiesto fueron publicados en AWS.
 
-CloudWatch debe contener los registros del plano de control y las alarmas de RDS deben estar configuradas. Al finalizar se debe ejecutar el plan de destrucción y comprobar en AWS Console que no quedan ALB, NAT Gateway, clúster, volúmenes ni recursos facturables inesperados.
+CloudWatch contiene las alarmas RDS de CPU y almacenamiento, ambas en estado `OK`. AWS Cost Explorer registra el uso generado durante la demostración. La dirección CloudFront respondió con un documento XML `403 AccessDenied`, porque el bucket todavía no contenía la publicación del frontend o no existía una política final compatible. Al finalizar se debe ejecutar el plan de destrucción y comprobar en AWS Console que no quedan ALB, NAT Gateway, clúster, volúmenes ni recursos facturables inesperados.
+
+![Alarmas RDS](evidencias/fase-9-rds-alarms.png)
+
+![Uso registrado en Cost Explorer](evidencias/fase-9-cost-explorer.png)
 
 ![GitHub Actions](evidencias/fase-9-actions-exitoso.png)
 
