@@ -1,0 +1,96 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: vianexo
+      POSTGRES_USER: ${POSTGRES_USER:?Copy .env.example to .env first}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env first}
+      ROUTES_DB_PASSWORD: ${ROUTES_DB_PASSWORD:?Copy .env.example to .env first}
+      FLEET_DB_PASSWORD: ${FLEET_DB_PASSWORD:?Copy .env.example to .env first}
+      RESERVATIONS_DB_PASSWORD: ${RESERVATIONS_DB_PASSWORD:?Copy .env.example to .env first}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/local/postgres-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d vianexo"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+
+  routes-service:
+    build:
+      context: ./services/routes-service
+    environment:
+      PORT: 3001
+      DATABASE_URL: postgres://routes_user:${ROUTES_DB_PASSWORD}@db:5432/vianexo
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3001:3001"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  fleet-service:
+    build:
+      context: ./services/fleet-service
+    environment:
+      PORT: 3002
+      DATABASE_URL: postgres://fleet_user:${FLEET_DB_PASSWORD}@db:5432/vianexo
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3002:3002"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3002/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  reservations-service:
+    build:
+      context: ./services/reservations-service
+    environment:
+      PORT: 3003
+      DATABASE_URL: postgres://reservations_user:${RESERVATIONS_DB_PASSWORD}@db:5432/vianexo
+      ROUTES_SERVICE_URL: http://routes-service:3001
+      FLEET_SERVICE_URL: http://fleet-service:3002
+    depends_on:
+      db:
+        condition: service_healthy
+      routes-service:
+        condition: service_healthy
+      fleet-service:
+        condition: service_healthy
+    ports:
+      - "3003:3003"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3003/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    depends_on:
+      routes-service:
+        condition: service_healthy
+      fleet-service:
+        condition: service_healthy
+      reservations-service:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

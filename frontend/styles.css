@@ -1,0 +1,104 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #172033;
+  background: #f3f6fb;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+.hero {
+  padding: 2.5rem max(1.25rem, calc((100% - 1040px) / 2));
+  color: white;
+  background: linear-gradient(120deg, #153a66, #187a8b);
+}
+
+.hero h1 {
+  margin: 0.2rem 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.hero p { margin: 0.35rem 0 0; }
+.eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem; }
+
+main {
+  width: min(1040px, calc(100% - 2rem));
+  margin: 1.5rem auto;
+}
+
+.panel {
+  margin: 1rem 0;
+  padding: 1.25rem;
+  border: 1px solid #dce3ed;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 3px 14px rgb(22 44 77 / 5%);
+}
+
+h2 { margin: 0 0 1rem; font-size: 1.2rem; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  align-items: end;
+  gap: 0.8rem;
+}
+
+.form-grid.compact { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+
+label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+input, select, button {
+  min-height: 42px;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #c8d2df;
+  border-radius: 7px;
+  font: inherit;
+}
+
+button {
+  border: 0;
+  color: white;
+  background: #145da0;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+button:hover { background: #0e477c; }
+button:disabled { background: #9aa8b8; cursor: not-allowed; }
+button.secondary { background: #52657a; }
+button.danger { background: #b33a3a; }
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.section-heading h2 { margin-bottom: 0; }
+.table-wrap { overflow-x: auto; margin-top: 1rem; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: 0.7rem; border-bottom: 1px solid #e4e9f0; }
+th { font-size: 0.85rem; color: #52657a; }
+.notice { min-height: 1.4rem; font-weight: 600; }
+.notice.error { color: #a32121; }
+.muted { color: #52657a; }
+.result { margin-top: 0.8rem; overflow-wrap: anywhere; }
+footer { padding: 1rem; color: #52657a; text-align: center; }
+
+@media (max-width: 600px) {
+  .panel { padding: 1rem; }
+  .section-heading { align-items: flex-start; }
+  th, td { padding: 0.55rem; }
+}

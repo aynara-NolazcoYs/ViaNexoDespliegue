@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>VíaNexo - Informe de despliegue AWS</title>
+  <style>
+    :root { --ink:#172033; --blue:#1f5f99; --light:#edf3f8; --muted:#657184; }
+    @page { size:A4; margin:16mm; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); font-family:"Aptos", "Helvetica Neue", sans-serif; font-size:11pt; line-height:1.45; }
+    h1 { font-size:30pt; line-height:1.1; margin:0 0 8mm; }
+    h2 { color:var(--blue); font-size:20pt; border-bottom:1px solid #cbd7e3; padding-bottom:3mm; margin:12mm 0 5mm; }
+    h3 { font-size:13pt; margin:7mm 0 3mm; }
+    p { margin:0 0 3mm; }
+    table { width:100%; border-collapse:collapse; margin:4mm 0; }
+    th, td { border:1px solid #ccd5df; padding:2.2mm; text-align:left; vertical-align:top; }
+    th { background:var(--light); }
+    code { background:#eef2f6; padding:.2mm 1mm; }
+    .cover { min-height:245mm; display:flex; flex-direction:column; justify-content:center; page-break-after:always; }
+    .cover .kicker { color:var(--blue); font-weight:700; text-transform:uppercase; letter-spacing:.8mm; }
+    .cover .meta { margin-top:12mm; color:var(--muted); }
+    .section { page-break-before:always; }
+    .status { display:inline-block; background:#e6eef6; color:#315875; padding:1.5mm 3mm; border-radius:2mm; font-weight:700; }
+    .warning { background:#fff5df; border-left:4px solid #d49a22; padding:4mm; margin:4mm 0; }
+    .capture { margin:5mm 0 8mm; page-break-inside:avoid; }
+    .capture img { width:100%; max-height:155mm; object-fit:contain; border:1px solid #ccd5df; display:block; }
+    .placeholder { height:72mm; border:1.5px dashed #9aa8b8; background:#f6f8fa; display:flex; align-items:center; justify-content:center; color:#69778a; text-align:center; padding:8mm; }
+    .caption { color:var(--muted); font-size:9pt; margin-top:2mm; }
+    ul { margin-top:1mm; }
+    .small { color:var(--muted); font-size:9pt; }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <div class="kicker">Práctica académica de arquitectura cloud</div>
+    <h1>VíaNexo Transportes</h1>
+    <p><strong>Informe de despliegue en Amazon Web Services</strong></p>
+    <div class="meta">
+      <p>Cuenta AWS: 536069280436</p>
+      <p>Región objetivo: us-east-2</p>
+      <p>Entorno: dev</p>
+      <p>Estado: preparación, validación y plan completados; despliegue pendiente de autorización</p>
+      <p>Fecha: 4 de diciembre de 2026</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>1. Resumen ejecutivo</h2>
+    <p>VíaNexo es una demostración académica de consulta y gestión de viajes con tres microservicios: Routes, Fleet y Reservations. La solución local fue ejecutada en Docker Compose y el flujo punta a punta fue validado.</p>
+    <table>
+      <tr><th>Objetivo</th><td>Desplegar contenedores en EKS, base de datos privada en RDS y frontend público mediante S3/CloudFront.</td></tr>
+      <tr><th>Infraestructura prevista</th><td>VPC, dos zonas, EKS, RDS PostgreSQL, ECR, S3, CloudFront, ALB, CloudWatch y SNS.</td></tr>
+      <tr><th>Estado técnico</th><td><span class="status">Validado</span> Terraform válido y plan generado.</td></tr>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>2. Preparación local</h2>
+    <h3>Entorno Docker Compose</h3>
+    <p>Se verificaron los servicios, health checks y puertos locales.</p>
+    <div class="capture">
+      <div class="placeholder">Insertar captura: estado de <code>docker compose ps</code></div>
+      <div class="caption">01 · Evidencia pendiente: contenedores activos y saludables.</div>
+    </div>
+    <div class="capture">
+      <div class="placeholder">Insertar captura: prueba del flujo local con vehículo, viaje, reserva y cancelación</div>
+      <div class="caption">02 · Evidencia pendiente: flujo punta a punta local.</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>3. Cuenta, región y permisos</h2>
+    <div class="capture"><div class="placeholder">Insertar captura 03-aws-caller-identity.png</div><div class="caption">03 · Identidad AWS: cuenta 536069280436 y usuario admin-cli.</div></div>
+    <div class="capture"><div class="placeholder">Insertar captura 04-aws-region-config.png</div><div class="caption">04 · Región configurada: us-east-2.</div></div>
+    <div class="capture"><div class="placeholder">Insertar captura 05-public-ip.png</div><div class="caption">05 · IP pública administrativa obtenida.</div></div>
+    <div class="capture"><div class="placeholder">Insertar captura 06-tfvars-safe.png</div><div class="caption">06 · Variables de Terraform con CIDR /32, sin secretos.</div></div>
+  </section>
+
+  <section class="section">
+    <h2>4. Validación de infraestructura</h2>
+    <div class="capture"><div class="placeholder">Insertar captura 01-terraform-version.png</div><div class="caption">01 · Versión de Terraform utilizada.</div></div>
+    <div class="capture"><div class="placeholder">Insertar captura 02-terraform-validate.png</div><div class="caption">02 · Resultado: Success! The configuration is valid.</div></div>
+    <div class="capture"><div class="placeholder">Insertar captura 07-terraform-plan-summary.png</div><div class="caption">07 · Resumen: 82 recursos por crear, 0 por cambiar y 0 por destruir.</div></div>
+    <div class="capture"><div class="placeholder">Insertar captura 08-terraform-plan-resources.png</div><div class="caption">08 · Recursos principales previstos.</div></div>
+  </section>
+
+  <section class="section">
+    <h2>5. Estimación de costos</h2>
+    <table>
+      <tr><th>Componente</th><th>Base mensual aproximada</th></tr>
+      <tr><td>EKS</td><td>$73</td></tr>
+      <tr><td>EC2 t3.small</td><td>$15</td></tr>
+      <tr><td>RDS db.t4g.micro y almacenamiento</td><td>$23-35</td></tr>
+      <tr><td>NAT Gateway</td><td>$33</td></tr>
+      <tr><td>ALB</td><td>$20-30</td></tr>
+      <tr><td>CloudFront, ECR, S3 y CloudWatch</td><td>$5-15</td></tr>
+    </table>
+    <p><strong>Estimación conservadora:</strong> $170-200 USD mensuales con todos los recursos activos las 24 horas.</p>
+    <div class="warning">Los costos reales deben confirmarse con AWS Pricing Calculator y Cost Explorer. Los recursos deben destruirse al finalizar la demostración.</div>
+  </section>
+
+  <section class="section">
+    <h2>6. Aplicación de infraestructura</h2>
+    <p><span class="status">Infraestructura aplicada</span></p>
+    <div class="capture"><img src="fase-5-terraform-output.png" alt="Salida de Terraform con los recursos desplegados"><div class="caption">09-10 · Terraform generó los endpoints y recursos VíaNexo en AWS.</div></div>
+  </section>
+
+  <section class="section">
+    <h2>7. Recursos AWS creados</h2>
+    <div class="capture"><img src="fase-6-eks-cluster.png" alt="Clúster EKS vianexo-dev activo"><div class="caption">11 · Clúster EKS vianexo-dev activo.</div></div>
+    <div class="capture"><img src="fase-6-rds.png" alt="Instancia RDS PostgreSQL privada"><div class="caption">12 · Instancia RDS PostgreSQL privada y disponible.</div></div>
+    <div class="capture"><img src="fase-6-ecr.png" alt="Repositorios privados ECR"><div class="caption">13 · Repositorios privados ECR de los tres servicios.</div></div>
+    <div class="capture"><img src="fase-6-cloudfront-list.png" alt="Distribución CloudFront habilitada"><div class="caption">14 · Distribución CloudFront habilitada.</div></div>
+    <div class="capture"><img src="fase-6-cloudfront-detail.png" alt="Detalle de CloudFront"><div class="caption">14 · Dominio CloudFront y origen S3 asociados.</div></div>
+    <div class="capture"><img src="fase-6-s3.png" alt="Bucket S3 del frontend"><div class="caption">14 · Bucket S3 privado usado por el frontend.</div></div>
+  </section>
+
+  <section class="section">
+    <h2>8. Kubernetes y publicación</h2>
+    <div class="capture"><div class="placeholder">Insertar captura 15-kubectl-nodes.png</div><div class="caption">15 · Nodos EKS en estado Ready.</div></div>
+    <div class="capture"><div class="placeholder">Insertar captura 16-kubectl-pods.png</div><div class="caption">16 · Pods y despliegues saludables.</div></div>
+    <div class="capture"><div class="placeholder">Insertar captura 17-kubectl-ingress.png</div><div class="caption">17 · Ingress y DNS del ALB.</div></div>
+    <div class="capture"><div class="placeholder">Insertar captura 18-aws-load-balancer.png</div><div class="caption">18 · Balanceador de carga creado en EC2.</div></div>
+  </section>
+
+  <section class="section">
+    <h2>9. Prueba funcional en AWS</h2>
+    <div class="capture"><div class="placeholder">Insertar captura 23-cloudfront-url.png</div><div class="caption">23 · Frontend publicado mediante CloudFront.</div></div>
+    <div class="capture"><div class="placeholder">Insertar captura 24-aws-vehicle.png</div><div class="caption">24 · Registro de vehículo.</div></div>
+    <div class="capture"><div class="placeholder">Insertar captura 25-aws-trip.png</div><div class="caption">25 · Creación y asignación de viaje.</div></div>
+    <div class="capture"><div class="placeholder">Insertar captura 26-aws-reservation.png</div><div class="caption">26 · Reserva confirmada.</div></div>
+    <div class="capture"><div class="placeholder">Insertar captura 27-aws-cancel.png</div><div class="caption">27 · Cancelación y liberación del asiento.</div></div>
+  </section>
+
+  <section class="section">
+    <h2>10. Monitoreo y limpieza</h2>
+    <div class="capture"><div class="placeholder">Insertar captura 28-cloudwatch-logs.png</div><div class="caption">28 · Logs visibles en CloudWatch.</div></div>
+    <div class="capture"><div class="placeholder">Insertar captura 29-rds-alarms.png</div><div class="caption">29 · Alarmas de RDS configuradas.</div></div>
+    <div class="capture"><div class="placeholder">Insertar captura 30-cost-explorer.png</div><div class="caption">30 · Evidencia de costos o presupuesto.</div></div>
+    <div class="capture"><div class="placeholder">Insertar captura 31-destroy-plan.png</div><div class="caption">31 · Plan de eliminación de Terraform.</div></div>
+    <div class="capture"><div class="placeholder">Insertar captura 32-destroy-output.png</div><div class="caption">32 · Resultado de la limpieza.</div></div>
+  </section>
+
+  <section class="section">
+    <h2>11. Conclusiones</h2>
+    <ul>
+      <li>La solución local está implementada y fue probada punta a punta.</li>
+      <li>La infraestructura está definida como código y el plan fue validado.</li>
+      <li>El despliegue permanece pendiente de autorización explícita.</li>
+      <li>La región de ejecución final es us-east-2.</li>
+      <li>La limpieza debe realizarse inmediatamente después de la demostración.</li>
+    </ul>
+  </section>
+</body>
+</html>

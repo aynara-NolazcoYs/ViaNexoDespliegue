@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>VíaNexo Transportes | Reservas</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="hero">
+      <p class="eyebrow">Viajes entre ciudades</p>
+      <h1>VíaNexo Transportes</h1>
+      <p>Consulta viajes y reserva tu asiento.</p>
+    </header>
+
+    <main>
+      <p id="notice" class="notice" role="status" aria-live="polite"></p>
+
+      <section class="panel">
+        <h2>1. Registrar vehículo</h2>
+        <form id="vehicle-form" class="form-grid">
+          <label>Placa <input name="plate" required maxlength="20" placeholder="ABC-123"></label>
+          <label>Tipo
+            <select name="kind" required>
+              <option value="van">Van</option>
+              <option value="car">Carro</option>
+            </select>
+          </label>
+          <label>Asientos <input name="capacity" type="number" min="1" max="60" required value="8"></label>
+          <button type="submit">Guardar vehículo</button>
+        </form>
+        <p id="vehicle-list" class="muted">Cargando vehículos…</p>
+      </section>
+
+      <section class="panel">
+        <h2>2. Programar viaje</h2>
+        <form id="trip-form" class="form-grid">
+          <label>Origen <input name="origin" required placeholder="Lima"></label>
+          <label>Destino <input name="destination" required placeholder="Ica"></label>
+          <label>Salida <input name="departureAt" type="datetime-local" required></label>
+          <label>Tarifa (S/) <input name="fare" type="number" min="0" step="0.01" required value="35"></label>
+          <label>Vehículo <select name="vehicleId" id="vehicle-select" required></select></label>
+          <button type="submit">Crear viaje y asignar vehículo</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading">
+          <h2>3. Buscar viajes</h2>
+          <button id="refresh-trips" class="secondary" type="button">Actualizar</button>
+        </div>
+        <form id="search-form" class="form-grid compact">
+          <label>Origen <input name="origin" placeholder="Cualquier ciudad"></label>
+          <label>Destino <input name="destination" placeholder="Cualquier ciudad"></label>
+          <button type="submit">Buscar</button>
+        </form>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Viaje</th><th>Salida</th><th>Tarifa</th><th>Asientos disponibles</th></tr>
+            </thead>
+            <tbody id="trip-results"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>4. Reservar un asiento</h2>
+        <form id="reservation-form" class="form-grid">
+          <label>Viaje <select name="tripId" id="trip-select" required></select></label>
+          <label>Asiento disponible <select name="seatNumber" id="seat-select" required></select></label>
+          <label>Pasajero <input name="passengerName" required maxlength="120"></label>
+          <label>Correo <input name="passengerEmail" type="email" required maxlength="200"></label>
+          <button type="submit">Confirmar reserva</button>
+        </form>
+        <p id="booking-result" class="result" aria-live="polite"></p>
+      </section>
+
+      <section class="panel">
+        <h2>5. Consultar o cancelar reserva</h2>
+        <form id="lookup-form" class="form-grid compact">
+          <label>Número de reserva <input name="reservationId" type="number" min="1" required></label>
+          <button type="submit">Consultar</button>
+          <button id="cancel-reservation" class="danger" type="button" disabled>Cancelar reserva</button>
+        </form>
+        <div id="reservation-details" class="result"></div>
+      </section>
+    </main>
+    <footer>Demostración académica · pagos no habilitados</footer>
+  </body>
+</html>

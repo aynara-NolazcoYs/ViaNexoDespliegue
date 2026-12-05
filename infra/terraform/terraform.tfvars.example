@@ -1,0 +1,7 @@
+aws_region   = "us-east-1"
+environment  = "dev"
+alert_email  = ""
+
+# Replace this with the public IPv4 address used by the person operating kubectl.
+# Keep the CIDR narrow; do not use 0.0.0.0/0.
+cluster_admin_cidrs = ["203.0.113.10/32"]

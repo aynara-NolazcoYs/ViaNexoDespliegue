@@ -1,0 +1,96 @@
+name: CI and deployment
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JavaScript and lockfiles
+        run: |
+          for service in routes-service fleet-service reservations-service; do
+            (cd "services/$service" && npm ci --omit=dev)
+            node --check "services/$service/src/server.js"
+          done
+      - name: Validate Docker Compose
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+      - name: Build and start local stack
+        run: docker compose up --build -d
+      - name: Smoke test services
+        run: |
+          set -euo pipefail
+          for url in \
+            http://localhost:3001/health \
+            http://localhost:3002/health \
+            http://localhost:3003/health; do
+            curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 2 "$url"
+          done
+          curl --fail --silent --show-error --head http://localhost:8080/
+      - name: Stop local stack
+        if: always()
+        run: docker compose down --volumes
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_ACCOUNT_ID != '' && vars.AWS_REGION != '' && vars.AWS_ROLE_ARN != '' && vars.EKS_CLUSTER_NAME != '' && vars.FRONTEND_BUCKET != '' && vars.CLOUDFRONT_DISTRIBUTION_ID != ''
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      EKS_CLUSTER_NAME: ${{ vars.EKS_CLUSTER_NAME }}
+      IMAGE_TAG: ${{ github.sha }}
+      FRONTEND_BUCKET: ${{ vars.FRONTEND_BUCKET }}
+      CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push immutable images
+        env:
+          REGISTRY: ${{ vars.AWS_ACCOUNT_ID }}.dkr.ecr.${{ vars.AWS_REGION }}.amazonaws.com
+        run: |
+          set -euo pipefail
+          for service in routes-service fleet-service reservations-service; do
+            docker build -t "$REGISTRY/vianexo-dev/$service:$IMAGE_TAG" "services/$service"
+            docker push "$REGISTRY/vianexo-dev/$service:$IMAGE_TAG"
+          done
+      - name: Publish frontend assets
+        if: env.FRONTEND_BUCKET != '' && env.CLOUDFRONT_DISTRIBUTION_ID != ''
+        run: |
+          aws s3 sync frontend/ "s3://$FRONTEND_BUCKET/" --delete \
+            --exclude "Dockerfile" --exclude "nginx.conf"
+          aws cloudfront create-invalidation \
+            --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
+            --paths "/*"
+      - uses: azure/setup-kubectl@v4
+      - name: Deploy to EKS
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes gettext-base
+          aws eks update-kubeconfig --region "$AWS_REGION" --name "$EKS_CLUSTER_NAME"
+          envsubst < k8s/namespace.yaml | kubectl apply -f -
+          envsubst < k8s/app.yaml | kubectl apply -f -
+          for service in routes-service fleet-service reservations-service; do
+            kubectl -n vianexo set image "deployment/$service" \
+              "$service=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/vianexo-dev/$service:$IMAGE_TAG"
+            kubectl -n vianexo rollout status "deployment/$service" --timeout=180s
+          done
